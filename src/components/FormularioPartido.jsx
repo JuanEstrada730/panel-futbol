@@ -8,6 +8,7 @@ function FormularioPartido({ equipos, onAgregar }) {
   const [golesVisitante, setGolesVisitante] = useState("")
   const [error, setError] = useState("")
   const [ultimoPartido, setUltimoPartido] = useState(null)
+  const [enviando, setEnviando] = useState(false)
 
   const marcadorValido = (valor) => {
     if (valor === "") return false
@@ -15,7 +16,7 @@ function FormularioPartido({ equipos, onAgregar }) {
     return Number.isInteger(numero) && numero >= 0
   }
 
-  const manejarSubmit = (e) => {
+  const manejarSubmit = async (e) => {
     e.preventDefault()
 
     if (localId === "" || visitanteId === "") {
@@ -34,21 +35,28 @@ function FormularioPartido({ equipos, onAgregar }) {
     }
 
     const partido = {
-      id: Date.now(),
       localId: Number(localId),
       visitanteId: Number(visitanteId),
       golesLocal: Number(golesLocal),
       golesVisitante: Number(golesVisitante),
     }
 
-    onAgregar(partido)
-    setUltimoPartido(partido)
+    setEnviando(true)
 
-    setLocalId("")
-    setVisitanteId("")
-    setGolesLocal("")
-    setGolesVisitante("")
-    setError("")
+    try {
+      const partidoGuardado = await onAgregar(partido)
+      setUltimoPartido(partidoGuardado)
+
+      setLocalId("")
+      setVisitanteId("")
+      setGolesLocal("")
+      setGolesVisitante("")
+      setError("")
+    } catch (error) {
+      setError(error.message)
+    }
+
+    setEnviando(false)
   }
 
   return (
@@ -118,8 +126,8 @@ function FormularioPartido({ equipos, onAgregar }) {
 
         {error && <p className="error">{error}</p>}
 
-        <button type="submit" className="btn-principal">
-          Registrar partido
+        <button type="submit" className="btn-principal" disabled={enviando}>
+          {enviando ? "Guardando..." : "Registrar partido"}
         </button>
       </form>
 
